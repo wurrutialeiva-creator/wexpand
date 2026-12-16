@@ -53,5 +53,4 @@ lib/supabase/   clientes de navegador, servidor y proxy
 proxy.ts        protección de /admin y marcado de peticiones sin conteo
 supabase/       schema.sql
 public/musica/  pistas sin derechos de autor
-_legacy/        archivos anteriores del repositorio (quiz de Power BI), sin uso
 ```
