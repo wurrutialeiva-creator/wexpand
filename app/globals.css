@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--nf-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--nf-serif), ui-serif, Georgia, serif;
+  --font-script: var(--nf-script), cursive;
+  --color-marca: #e11d74;
+  --color-marca-oscuro: #9d174d;
+  --color-tinta: #1c1917;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-stone-50 text-tinta antialiased; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
