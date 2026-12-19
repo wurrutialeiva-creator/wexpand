@@ -3,10 +3,14 @@
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Logo from "@/components/Logo";
 import {
-  CATEGORIAS, LIMITES, PISTAS, PLANTILLAS, nombreCategoria, nombrePlantilla, type CategoriaId,
+  CATEGORIAS, LIMITES, PISTAS, PLANTILLAS, fraseRegalo, nombreCategoria, nombrePlantilla, type CategoriaId,
 } from "@/lib/catalog";
 import type { Tarjeta } from "@/lib/types";
 import { cambiarSinLogo, cerrarSesion, crearTarjeta, eliminarTarjeta, reiniciarVistas, type CrearState } from "./actions";
+
+function mensajeWhatsApp(destinatario: string, categoria: string, slug: string) {
+  return `${fraseRegalo(destinatario, categoria)}\n${enlace(slug)}`;
+}
 
 function enlace(slug: string) {
   const base = (process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== "undefined" ? window.location.origin : "")).replace(/\/$/, "");
@@ -123,7 +127,7 @@ function Fila({ t }: { t: Tarjeta }) {
 
   const copiar = async () => {
     try {
-      await navigator.clipboard.writeText(enlace(t.slug));
+      await navigator.clipboard.writeText(mensajeWhatsApp(t.destinatario, t.categoria, t.slug));
       setCopiado(true);
       setTimeout(() => setCopiado(false), 1800);
     } catch {
@@ -176,8 +180,16 @@ function Fila({ t }: { t: Tarjeta }) {
       </td>
       <td className="px-4 py-3 align-top">
         <div className="flex justify-end gap-1.5">
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(mensajeWhatsApp(t.destinatario, t.categoria, t.slug))}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg bg-[#25D366] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1ebe5b]"
+          >
+            Enviar por WhatsApp
+          </a>
           <button type="button" onClick={copiar} className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-semibold hover:bg-stone-50">
-            {copiado ? "¡Copiado!" : "Copiar enlace"}
+            {copiado ? "¡Copiado!" : "Copiar mensaje"}
           </button>
           <button
             type="button"
@@ -246,18 +258,26 @@ function CrearForm() {
       {state.ok && state.slug && (
         <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm">
           <p className="font-semibold text-emerald-800">Tarjeta creada</p>
-          <p className="mt-1 break-all font-mono text-xs text-emerald-900">{enlace(state.slug)}</p>
+          <p className="mt-1 whitespace-pre-line break-all text-xs text-emerald-900">{mensajeWhatsApp(state.destinatario ?? "", state.categoria ?? "", state.slug)}</p>
           <button
             type="button"
             onClick={async () => {
-              await navigator.clipboard.writeText(enlace(state.slug!)).catch(() => {});
+              await navigator.clipboard.writeText(mensajeWhatsApp(state.destinatario ?? "", state.categoria ?? "", state.slug!)).catch(() => {});
               setCopiado(true);
               setTimeout(() => setCopiado(false), 1800);
             }}
             className="mt-2 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
           >
-            {copiado ? "¡Copiado!" : "Copiar enlace"}
+            {copiado ? "¡Copiado!" : "Copiar mensaje"}
           </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(mensajeWhatsApp(state.destinatario ?? "", state.categoria ?? "", state.slug))}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-2 inline-block rounded-lg bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1ebe5b]"
+          >
+            Enviar por WhatsApp
+          </a>
         </div>
       )}
       {state.error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}

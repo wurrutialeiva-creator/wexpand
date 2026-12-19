@@ -3,7 +3,8 @@ import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Saludo from "./Saludo";
 import { esBotDeVistaPrevia } from "@/lib/bots";
-import { esPlantilla } from "@/lib/catalog";
+import { esPlantilla, fraseRegalo } from "@/lib/catalog";
+import { urlDelSitio } from "@/lib/site-url";
 import { leerTarjeta, registrarVista, vistasAgotadas } from "@/lib/tarjetas";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,14 +16,23 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const t = await leerTarjeta(slug); // nunca incrementa
   if (!t) return { title: "Tarjeta no encontrada", robots: { index: false, follow: false } };
-  const title = `${t.destinatario}, tienes una sorpresa 🎁`;
-  const description = "Toca para abrir tu tarjeta digital interactiva de EXPAND.";
+  const base = await urlDelSitio();
+  const title = fraseRegalo(t.destinatario, t.categoria);
+  const description = "Toca el enlace para abrir tu tarjeta digital interactiva. 💌";
+  const image = {
+    url: `${base}/saludo/${t.slug}/og`,
+    width: 1200,
+    height: 630,
+    alt: title,
+    type: "image/png",
+  };
   return {
-    title,
+    metadataBase: new URL(base),
+    title: { absolute: title },
     description,
     robots: { index: false, follow: false },
-    openGraph: { title, description, type: "website", url: `/saludo/${t.slug}` },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { title, description, type: "website", siteName: "EXPAND", locale: "es_PE", url: `${base}/saludo/${t.slug}`, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }
 
@@ -40,7 +50,7 @@ export default async function SaludoPage({ params }: Params) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-neutral-950 p-8 text-center text-white">
         <p className="text-2xl font-extrabold">EXPAND</p>
-        <p className="font-serif text-xl">{t.destinatario}, tienes una sorpresa 🎁</p>
+        <p className="font-serif text-xl">{fraseRegalo(t.destinatario, t.categoria)}</p>
         <p className="text-sm text-white/70">Abre este enlace en tu celular para verla.</p>
       </main>
     );

@@ -23,7 +23,7 @@ function validarId(id: unknown): string {
   return id;
 }
 
-export type CrearState = { ok?: boolean; slug?: string; error?: string; fieldErrors?: Record<string, string> };
+export type CrearState = { ok?: boolean; slug?: string; destinatario?: string; categoria?: string; error?: string; fieldErrors?: Record<string, string> };
 
 function resolverMusica(formData: FormData): { url: string | null; error?: string } {
   const fuente = String(formData.get("musica_fuente") ?? "");
@@ -80,7 +80,7 @@ export async function crearTarjeta(_prev: CrearState, formData: FormData): Promi
     });
     if (!error) {
       revalidatePath("/admin");
-      return { ok: true, slug };
+      return { ok: true, slug, destinatario, categoria };
     }
     if (error.code !== "23505") {
       console.error("crearTarjeta", error.message);
