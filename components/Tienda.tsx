@@ -230,9 +230,11 @@ export default function Tienda() {
                 {plantillasDeCategoria.map((p) => (
                   <option key={p.id} value={p.id}>{p.nombre}</option>
                 ))}
-                {PLANTILLAS.filter((p) => p.categoria !== categoria).map((p) => (
-                  <option key={p.id} value={p.id}>{p.nombre} (otro estilo)</option>
-                ))}
+                <optgroup label="Otros estilos">
+                  {PLANTILLAS.filter((p) => p.categoria !== categoria).map((p) => (
+                    <option key={p.id} value={p.id}>{p.nombre}</option>
+                  ))}
+                </optgroup>
               </select>
             </div>
           </div>
