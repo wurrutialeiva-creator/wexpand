@@ -94,3 +94,9 @@ export const LIMITES = { destinatario: 60, mensaje: 600, musica: 120 } as const;
 export function formatoSoles(n: number) {
   return `S/ ${n.toFixed(2)}`;
 }
+
+/** Texto para compartir: "Sofía, tienes un regalo de Amor 🎁". */
+export function fraseRegalo(destinatario: string, categoria: string) {
+  const cat = CATEGORIAS.find((c) => c.id === categoria)?.corto ?? "EXPAND";
+  return `${destinatario}, tienes un regalo de ${cat} 🎁`;
+}
