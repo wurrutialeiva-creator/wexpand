@@ -1,11 +1,15 @@
 /** Lee y valida la configuración pública de Supabase (sin exponer valores). */
 export function supabaseEnv() {
-  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
-  const key = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
+  const limpiar = (v: string | undefined) => (v ?? "").trim().replace(/^["']|["']$/g, "").trim();
+  let url = limpiar(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const key = limpiar(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   const faltan: string[] = [];
   let urlValida = false;
   try {
-    urlValida = new URL(url).protocol === "https:" || url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost");
+    const u = new URL(url);
+    urlValida = u.protocol === "https:" || u.hostname === "127.0.0.1" || u.hostname === "localhost";
+    // Solo el origen: si se pegó ".../rest/v1/" o similar, se descarta la ruta.
+    url = u.origin;
   } catch {}
   if (!urlValida) faltan.push("NEXT_PUBLIC_SUPABASE_URL");
   if (key.length < 20) faltan.push("NEXT_PUBLIC_SUPABASE_ANON_KEY");
