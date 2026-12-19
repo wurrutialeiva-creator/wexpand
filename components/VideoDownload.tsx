@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { PlantillaId } from "@/lib/catalog";
 import type { CardData } from "@/lib/types";
 import { useCanvasFonts } from "@/lib/use-canvas-fonts";
-import { exportarVideo, soportaExportacion } from "@/lib/video-export";
+import { duracionVideo, exportarVideo, soportaExportacion } from "@/lib/video-export";
 import { enlaceWhatsApp } from "@/lib/config";
 
 type Props = {
@@ -23,6 +23,7 @@ export default function VideoDownload({ plantilla, data, sinLogo, musicaUrl, nom
   const [estado, setEstado] = useState<"idle" | "grabando" | "listo" | "error">("idle");
   const [progreso, setProgreso] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
+  const segundos = duracionVideo(data.mensaje, data.destinatario);
 
   const descargar = async () => {
     if (!fonts || estado === "grabando") return;
@@ -35,7 +36,7 @@ export default function VideoDownload({ plantilla, data, sinLogo, musicaUrl, nom
     setAviso(null);
     setProgreso(0);
     try {
-      const { blob, ext } = await exportarVideo({ plantilla, data, sinLogo, fonts, musicaUrl, onProgress: setProgreso });
+      const { blob, ext } = await exportarVideo({ plantilla, data, sinLogo, fonts, musicaUrl, duracion: segundos, onProgress: setProgreso });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -66,7 +67,7 @@ export default function VideoDownload({ plantilla, data, sinLogo, musicaUrl, nom
           disabled={!fonts || estado === "grabando"}
           className={`rounded-full px-4 py-2 text-sm font-semibold shadow transition focus-visible:ring-2 focus-visible:ring-white disabled:opacity-70 ${base}`}
         >
-          {estado === "grabando" ? `Grabando video… ${Math.round(progreso * 100)}%` : "Descargar video MP4"}
+          {estado === "grabando" ? `Preparando video… ${Math.round(progreso * 100)}%` : "Descargar video MP4"}
         </button>
         {!sinLogo && slugUpgrade && (
           <a
@@ -79,7 +80,7 @@ export default function VideoDownload({ plantilla, data, sinLogo, musicaUrl, nom
           </a>
         )}
       </div>
-      {estado === "grabando" && <p className="text-xs text-white/80">Mantén esta pestaña abierta mientras se graba (unos 12 s).</p>}
+      {estado === "grabando" && <p className="text-xs text-white/80">{`Mantén esta pestaña abierta mientras se prepara tu video de ${segundos} s.`}</p>}
       {aviso && <p className="max-w-xs text-center text-xs text-white/90">{aviso}</p>}
     </div>
   );
