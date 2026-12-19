@@ -1,13 +1,26 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { supabaseEnv } from "./env";
 
 /** Refresca la sesión de Supabase y protege /admin/*. */
 export async function updateSession(request: NextRequest) {
+  const env = supabaseEnv();
+  if (!env.ok) {
+    // Sin configuración: /login muestra el aviso; /admin nunca se abre.
+    if (request.nextUrl.pathname.startsWith("/admin")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    env.url,
+    env.key,
     {
       cookies: {
         getAll() {
@@ -23,9 +36,14 @@ export async function updateSession(request: NextRequest) {
   );
 
   // getUser() valida el JWT contra Supabase Auth (no confía solo en la cookie).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user = null;
+  try {
+    ({
+      data: { user },
+    } = await supabase.auth.getUser());
+  } catch (e) {
+    console.error("Supabase getUser", e instanceof Error ? e.message : e);
+  }
 
   const { pathname } = request.nextUrl;
 
