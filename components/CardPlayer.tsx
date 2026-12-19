@@ -119,7 +119,7 @@ export default function CardPlayer({ plantilla, data, sinLogo, musicaUrl, childr
               onClick={toggleAudio}
               aria-label={playing ? "Pausar música" : "Reproducir música"}
               title={playing ? "Pausar música" : "Reproducir música"}
-              className={`absolute right-4 ${barraSuperior ? "top-16" : "top-4"} z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white`}
+              className={`absolute right-4 ${barraSuperior ? "top-28" : "top-4"} z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white`}
             >
               {playing ? (
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>

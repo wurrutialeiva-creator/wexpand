@@ -283,7 +283,10 @@ function CrearForm() {
           <div>
             <label htmlFor="a-plantilla" className="text-xs font-medium text-stone-700">Plantilla</label>
             <select id="a-plantilla" name="plantilla" value={plantilla} onChange={(e) => setPlantilla(e.target.value)} className={`${input} ${borde("plantilla")}`}>
-              {PLANTILLAS.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+              {PLANTILLAS.filter((p) => p.categoria === categoria).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+              <optgroup label="Otras categorías">
+                {PLANTILLAS.filter((p) => p.categoria !== categoria).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+              </optgroup>
             </select>
           </div>
         </div>

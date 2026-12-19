@@ -29,7 +29,13 @@ create table if not exists public.tarjetas (
   constraint tarjetas_categoria_valida
     check (categoria in ('amor', 'cumpleanos', 'navidad', 'especiales', 'amistad')),
   constraint tarjetas_plantilla_valida
-    check (plantilla in ('sobre-amor', 'cumple-vela', 'navidad-regalo', 'floral-lujo', 'polaroid-amistad')),
+    check (plantilla in (
+      'sobre-amor', 'corazon-latido', 'cielo-estrellas', 'globos-corazon', 'rosa-eterna',
+      'cumple-vela', 'globos-fiesta', 'pinata', 'neon-fiesta', 'banderines',
+      'navidad-regalo', 'arbol-luces', 'globo-nieve', 'fuegos-anio-nuevo', 'esferas-doradas',
+      'floral-lujo', 'graduacion', 'marco-dorado', 'mariposas', 'amanecer-acuarela',
+      'polaroid-amistad', 'avion-papel', 'chat-amigos', 'arcoiris', 'burbujas'
+    )),
   constraint tarjetas_destinatario_largo
     check (char_length(destinatario) between 1 and 60),
   constraint tarjetas_mensaje_largo
@@ -41,6 +47,19 @@ create table if not exists public.tarjetas (
 );
 
 create index if not exists tarjetas_created_at_idx on public.tarjetas (created_at desc);
+
+-- Lista de plantillas válidas. Se vuelve a crear aquí para que las bases que
+-- ya existían también acepten las plantillas nuevas (debe coincidir con
+-- PLANTILLAS en lib/catalog.ts).
+alter table public.tarjetas drop constraint if exists tarjetas_plantilla_valida;
+alter table public.tarjetas add constraint tarjetas_plantilla_valida
+  check (plantilla in (
+    'sobre-amor', 'corazon-latido', 'cielo-estrellas', 'globos-corazon', 'rosa-eterna',
+    'cumple-vela', 'globos-fiesta', 'pinata', 'neon-fiesta', 'banderines',
+    'navidad-regalo', 'arbol-luces', 'globo-nieve', 'fuegos-anio-nuevo', 'esferas-doradas',
+    'floral-lujo', 'graduacion', 'marco-dorado', 'mariposas', 'amanecer-acuarela',
+    'polaroid-amistad', 'avion-papel', 'chat-amigos', 'arcoiris', 'burbujas'
+  ));
 
 -- ---------------------------------------------------------------------
 -- 2. Row Level Security

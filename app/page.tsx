@@ -43,13 +43,13 @@ export default function Home() {
           </div>
           <div className="relative mx-auto flex h-[420px] w-full max-w-sm items-center justify-center" aria-hidden>
             <div className="absolute left-2 top-10 w-36 -rotate-6 overflow-hidden rounded-2xl shadow-xl ring-1 ring-black/5">
-              <TemplateThumb id="cumple-vela" className="w-full" />
+              <TemplateThumb id="cumple-vela" className="w-full" eager />
             </div>
             <div className="absolute right-2 top-14 w-36 rotate-6 overflow-hidden rounded-2xl shadow-xl ring-1 ring-black/5">
-              <TemplateThumb id="navidad-regalo" className="w-full" />
+              <TemplateThumb id="navidad-regalo" className="w-full" eager />
             </div>
             <div className="relative z-10 w-48 overflow-hidden rounded-[1.6rem] border-[6px] border-tinta shadow-2xl">
-              <TemplateThumb id="sobre-amor" className="w-full" />
+              <TemplateThumb id="sobre-amor" className="w-full" eager />
             </div>
           </div>
         </section>
